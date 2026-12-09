@@ -8,6 +8,36 @@ const userLabel = document.getElementById("user-label");
 const signOutButton = document.getElementById("sign-out-button");
 
 let supabaseClient = null;
+let authMode = "signin";
+
+const authStorage = {
+  getItem: (key) => (document.getElementById("remember-me").checked ? localStorage : sessionStorage).getItem(key),
+  setItem: (key, value) => (document.getElementById("remember-me").checked ? localStorage : sessionStorage).setItem(key, value),
+  removeItem: (key) => {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  }
+};
+
+function updateAuthMode(mode) {
+  authMode = mode;
+  const isSignIn = mode === "signin";
+  document.getElementById("auth-eyebrow").textContent = isSignIn
+    ? "Please enter your details to sign in"
+    : "Create your account to get started";
+  document.getElementById("auth-title").textContent = isSignIn ? "Welcome Back!" : "Create Account";
+  document.getElementById("sign-in-button").textContent = isSignIn ? "Sign In" : "Sign Up";
+  document.getElementById("password").autocomplete = isSignIn ? "current-password" : "new-password";
+  document.getElementById("forgot-password").hidden = !isSignIn;
+  document.getElementById("auth-switch-copy").innerHTML = isSignIn
+    ? 'New to ARCH? <button id="switch-auth-mode" class="text-link" type="button">Create an account</button>'
+    : 'Already have an account? <button id="switch-auth-mode" class="text-link" type="button">Sign in</button>';
+  document.getElementById("switch-auth-mode").addEventListener("click", () => {
+    updateAuthMode(isSignIn ? "signup" : "signin");
+    setMessage(authMessage, "");
+  });
+  setMessage(authMessage, "");
+}
 
 function setMessage(element, message, type = "") {
   element.textContent = message;
@@ -40,7 +70,14 @@ async function initializeARCH() {
     return;
   }
 
-  supabaseClient = window.supabase.createClient(url, key);
+  supabaseClient = window.supabase.createClient(url, key, {
+    auth: {
+      storage: authStorage,
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  });
 
   const { data, error } = await supabaseClient.auth.getSession();
   if (error) {
@@ -59,40 +96,77 @@ async function initializeARCH() {
 
 authForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!supabaseClient) return;
+  if (!supabaseClient) {
+    setMessage(authMessage, "Connect ARCH to Supabase first by adding your project URL and publishable key.", "error");
+    return;
+  }
 
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const button = document.getElementById("sign-in-button");
   button.disabled = true;
-  setMessage(authMessage, "Signing in...");
+  setMessage(authMessage, authMode === "signin" ? "Signing in..." : "Creating your account...");
 
-  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  let result;
+  if (authMode === "signin") {
+    result = await supabaseClient.auth.signInWithPassword({ email, password });
+  } else {
+    result = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: window.location.origin + window.location.pathname }
+    });
+  }
   button.disabled = false;
 
+  if (result.error) {
+    setMessage(authMessage, result.error.message, "error");
+  } else if (authMode === "signup" && !result.data.session) {
+    setMessage(authMessage, "Account created. Check your email to confirm your account before signing in.", "success");
+  } else if (authMode === "signup") {
+    setMessage(authMessage, "Your account has been created.", "success");
+  }
+});
+
+document.getElementById("switch-auth-mode").addEventListener("click", () => updateAuthMode("signup"));
+
+document.getElementById("forgot-password").addEventListener("click", async () => {
+  if (!supabaseClient) {
+    setMessage(authMessage, "Connect ARCH to Supabase first.", "error");
+    return;
+  }
+  const email = document.getElementById("email").value.trim();
+  if (!email) {
+    setMessage(authMessage, "Enter your email address first, then select Forgot Password.", "error");
+    document.getElementById("email").focus();
+    return;
+  }
+  setMessage(authMessage, "Sending password reset email...");
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+  if (error) setMessage(authMessage, error.message, "error");
+  else setMessage(authMessage, "If an account exists for that email, a password reset link will be sent.", "success");
+});
+
+document.getElementById("google-sign-in-button").addEventListener("click", async () => {
+  if (!supabaseClient) {
+    setMessage(authMessage, "Connect ARCH to Supabase first.", "error");
+    return;
+  }
+  setMessage(authMessage, "Redirecting to Google...");
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: window.location.origin + window.location.pathname }
+  });
   if (error) setMessage(authMessage, error.message, "error");
 });
 
-document.getElementById("sign-up-button").addEventListener("click", async () => {
-  if (!supabaseClient) return;
-
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  if (!email || password.length < 6) {
-    setMessage(authMessage, "Enter a valid email and a password of at least 6 characters.", "error");
-    return;
-  }
-
-  setMessage(authMessage, "Creating account...");
-  const { data, error } = await supabaseClient.auth.signUp({ email, password });
-
-  if (error) {
-    setMessage(authMessage, error.message, "error");
-  } else if (data.session) {
-    setMessage(authMessage, "Account created.", "success");
-  } else {
-    setMessage(authMessage, "Account request created. Check your email if confirmation is enabled.", "success");
-  }
+document.getElementById("menu-toggle").addEventListener("click", () => {
+  const menu = document.getElementById("header-menu");
+  const isOpen = !menu.hidden;
+  menu.hidden = isOpen;
+  document.getElementById("menu-toggle").setAttribute("aria-expanded", String(!isOpen));
 });
 
 signOutButton.addEventListener("click", async () => {

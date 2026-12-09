@@ -9,40 +9,56 @@
 </head>
 <body>
   <header class="site-header">
+    <div class="header-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+      <nav id="header-menu" class="header-menu" hidden>
+        <a href="#auth-panel">Sign in</a>
+        <a href="#about-arch">About ARCH</a>
+      </nav>
+    </div>
     <a class="brand" href="#" aria-label="ARCH home">
-      <span class="brand-mark">A</span>
-      <span><strong>ARCH</strong><small>Academic Repository & Collaboration Hub</small></span>
+      <span class="brand-wordmark">ARCH</span>
+      <span class="brand-symbol" aria-hidden="true">∩</span>
+      <span class="brand-description">Academic Repository &amp;<br>Collaboration Hub</span>
     </a>
     <div class="header-actions">
       <span id="user-label" class="user-label"></span>
       <button id="sign-out-button" class="button button-quiet" type="button" hidden>Sign out</button>
     </div>
   </header>
-
   <main class="page-shell">
-    <section class="hero">
-      <p class="eyebrow">USTP SENIOR HIGH SCHOOL</p>
-      <h1>Start with what<br><span>has already been studied.</span></h1>
-      <p class="hero-copy">Discover previous student research, explore related topics, and find opportunities for new studies.</p>
-    </section>
-
-    <section id="auth-panel" class="panel auth-panel">
-      <div>
-        <p class="eyebrow">WELCOME TO ARCH</p>
-        <h2>Sign in to explore the repository</h2>
-        <p class="muted">Use an authorized account to access approved research records.</p>
-      </div>
-      <form id="auth-form" class="auth-form">
-        <label for="email">Email address</label>
-        <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters">
-        <div class="auth-actions">
-          <button class="button button-primary" type="submit" id="sign-in-button">Sign in</button>
-          <button class="button button-secondary" type="button" id="sign-up-button">Create account</button>
+    <section id="auth-panel" class="auth-stage">
+      <div class="auth-card">
+        <div class="auth-heading">
+          <p id="auth-eyebrow" class="auth-eyebrow">Please enter your details to sign in</p>
+          <h1 id="auth-title">Welcome Back!</h1>
         </div>
-        <p id="auth-message" class="message" role="status" aria-live="polite"></p>
-      </form>
+
+        <form id="auth-form" class="auth-form">
+          <label class="sr-only" for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="email" required placeholder="Email Address">
+
+          <label class="sr-only" for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Password">
+
+          <div class="auth-options">
+            <label class="remember-option" for="remember-me">
+              <input id="remember-me" type="checkbox" checked>
+              <span>Remember me</span>
+            </label>
+            <button id="forgot-password" class="text-link" type="button">Forgot Password</button>
+          </div>
+
+          <button class="button button-primary auth-submit" type="submit" id="sign-in-button">Sign In</button>
+          <button class="button button-google" type="button" id="google-sign-in-button">
+            <span class="google-mark" aria-hidden="true">G</span>
+            <span>Sign in with Google</span>
+          </button>
+          <p id="auth-message" class="message" role="status" aria-live="polite"></p>
+        </form>
+
+        <p class="auth-switch" id="auth-switch-copy">New to ARCH? <button id="switch-auth-mode" class="text-link" type="button">Create an account</button></p>
+      </div>
     </section>
 
     <section id="repository-panel" hidden>
@@ -73,14 +89,10 @@
           </select>
         </label>
         <label>Academic year
-          <select id="year-filter">
-            <option value="">All years</option>
-          </select>
+          <select id="year-filter"><option value="">All years</option></select>
         </label>
         <label>Category
-          <select id="category-filter">
-            <option value="">All categories</option>
-          </select>
+          <select id="category-filter"><option value="">All categories</option></select>
         </label>
         <button id="clear-filters" class="button button-quiet" type="button">Clear filters</button>
       </div>
@@ -89,14 +101,13 @@
       <div id="research-results" class="research-grid"></div>
     </section>
 
-    <section class="notice">
+    <section id="about-arch" class="notice">
       <strong>Research responsibly.</strong>
-      <span>ARCH is intended to help students discover existing work and develop informed research questions. Always acknowledge previous studies and follow your school's research and privacy requirements.</span>
+      <span>ARCH helps students discover existing work and develop informed research questions. Always acknowledge previous studies and follow your school's research and privacy requirements.</span>
     </section>
   </main>
-
   <footer class="site-footer">
-    <span>ARCH · Initial prototype</span>
+    <span>ARCH · Academic Repository &amp; Collaboration Hub</span>
     <span>USTP Senior High School</span>
   </footer>
 
