@@ -67,3 +67,22 @@ Suggested next assignments:
 - No admin dashboard or self-service submission process is included.
 - The demo record is fictional and must be replaced or removed before any real presentation.
 - PDF.js is not included yet. Full-text searching uploaded PDF files requires a separate extraction and indexing workflow.
+
+## Updated sign-in page
+
+The sign-in screen has been redesigned to follow the supplied ARCH reference:
+- White page with a compact header and ARCH wordmark.
+- Centered sign-in card with navy heading and rounded fields.
+- Purple primary action and Google sign-in button.
+- Sign-in / create-account mode switch.
+- Forgot-password email flow.
+- Responsive layout for smaller screens.
+
+### Authentication setup notes
+
+- Email/password sign-in and account creation use Supabase Auth.
+- The "Remember me" checkbox selects browser local storage when checked and session storage when unchecked.
+- The Google button calls Supabase Google OAuth. To enable it, configure Google as an Auth provider in Supabase and add the correct authorized redirect URLs in Supabase Auth URL Configuration and your Google OAuth client.
+- Password reset uses Supabase's email reset flow. Add the deployed site URL to Supabase's allowed redirect URLs.
+- The Google button will return a configuration error until the Google provider is enabled. This is expected; it is not a visual-only button.
+- Test authentication locally and on the deployed GitHub Pages URL. GitHub Pages URLs are case-sensitive and the redirect URL must match the deployed path.
